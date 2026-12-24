@@ -1,48 +1,38 @@
-import { useState } from "react";
-import { useGameState, PHASE } from "./hooks/useGameState";
-import { IntroScreen } from "./components/IntroScreen";
-import { GameScreen } from "./components/GameScreen";
-import "./App.css";
+import { useCallback, useEffect, useState } from 'react'
+import { MotionConfig } from 'motion/react'
+import detailedUrl from 'world-atlas/countries-50m.json?url'
+import coarseUrl from 'world-atlas/countries-110m.json?url'
+import { buildAtlas } from './game/atlas'
+import { Feed } from './ui/Feed'
+
+const load = async (url) => {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Atlas request failed: ${response.status}`)
+  return buildAtlas(await response.json())
+}
 
 export default function App() {
-  const game = useGameState();
-  const [autoAdvance, setAutoAdvance] = useState(true);
+  const [atlas, setAtlas] = useState(null)
+  const [coarse, setCoarse] = useState(null)
+  const [failed, setFailed] = useState(false)
 
-  if (game.phase === PHASE.INTRO || !game.country) {
-    return (
-      <div className="app-shell">
-        <div className="scroll-container">
-          <IntroScreen
-            onStart={game.startGame}
-            totalScore={game.totalScore}
-            gamesPlayed={game.gamesPlayed}
-            streak={game.streak}
-            autoAdvance={autoAdvance}
-            onToggleAutoAdvance={() => setAutoAdvance((v) => !v)}
-          />
-        </div>
-      </div>
-    );
-  }
+  const fetchAtlas = useCallback(() => {
+    load(coarseUrl).then(setCoarse, () => {}) // only decorates the cover
+    load(detailedUrl).then(setAtlas, () => setFailed(true))
+  }, [])
+  useEffect(fetchAtlas, [fetchAtlas])
 
   return (
-    <div className="app-shell">
-      <GameScreen
-        country={game.country}
-        phase={game.phase}
-        clueIndex={game.clueIndex}
-        cluesViewed={game.cluesViewed}
-        lastScore={game.lastScore}
-        lastDistanceKm={game.lastDistanceKm}
-        showScorePop={game.showScorePop}
-        totalScore={game.totalScore}
-        streak={game.streak}
-        autoAdvance={autoAdvance}
-        cycleClue={game.cycleClue}
-        submitMapGuess={game.submitMapGuess}
-        skipCountry={game.skipCountry}
-        advance={game.advance}
-      />
-    </div>
-  );
+    <MotionConfig reducedMotion="user">
+      <main className="phone">
+        <Feed atlas={atlas} coarse={coarse} />
+        {failed && (
+          <div className="failure" role="alert">
+            <p>The world map didn’t load. Check your connection.</p>
+            <button onClick={() => { setFailed(false); fetchAtlas() }}>Try again</button>
+          </div>
+        )}
+      </main>
+    </MotionConfig>
+  )
 }

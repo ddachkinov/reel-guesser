@@ -1,16 +1,26 @@
-# React + Vite
+# ReelGuesser
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A geography game you swipe like Shorts. See a photo, swipe up, tap the globe.
 
-Currently, two official plugins are available:
+    npm install
+    npm run dev -- --host   # open the network URL on your phone
+    npm test
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## How it plays
 
-## React Compiler
+- Swipe or tap sideways for more clues: photo, fact, outline. Each new one costs 150 of the 1,000 points.
+- Swipe up for the globe. Drag to spin, pinch to zoom, tap to answer. The first tap is final.
+- Points fall with distance to the nearest border, reaching zero at 5,000 km. Anywhere inside the country is a full score.
+- The next country comes up by itself, or waits for a swipe if "Continue automatically" is off.
+- A recap appears after every five rounds.
+- On a keyboard: arrow keys to move, mouse to tap the globe.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Where things are
 
-## Expanding the ESLint configuration
+- `src/game/rules.js`: feed order, scoring and state (pure, tested)
+- `src/game/atlas.js`: country shapes and distances
+- `src/ui/Feed.jsx`: the swipe feed
+- `src/ui/GlobeStage.jsx`: the globe (MapLibre GL, no tile server or API key)
+- `src/data/countries.js`: the countries. To add one, supply a photo, a fact and its numeric ISO code.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Map data: Natural Earth via world-atlas. Photos: Unsplash, credited on screen.
